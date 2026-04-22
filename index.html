@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alfonsa — IA para Ventas</title>
+  <style>
+    :root {
+      --primary: #6C3CE1;
+      --primary-dark: #4A24A8;
+      --accent: #00E5B4;
+      --bg: #09090F;
+      --bg2: #111120;
+      --bg3: #1A1A30;
+      --text: #F0F0FF;
+      --muted: #8888AA;
+      --card: #16162A;
+      --border: #2A2A45;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 6%;
+      background: rgba(9,9,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .95rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--primary);
+      color: #fff;
+      padding: .5rem 1.4rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .9rem;
+      transition: background .2s, transform .2s;
+    }
+    .nav-cta:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 8rem 6% 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,60,225,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(108,60,225,0.15);
+      border: 1px solid rgba(108,60,225,0.4);
+      color: var(--accent);
+      padding: .35rem 1rem;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+      max-width: 900px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: .9rem 2.2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: background .2s, transform .2s, box-shadow .2s;
+      box-shadow: 0 0 30px rgba(108,60,225,0.4);
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 0 40px rgba(108,60,225,0.6); }
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: .9rem 2.2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-outline:hover { border-color: var(--primary); background: rgba(108,60,225,0.08); }
+
+    /* STATS BAR */
+    .stats {
+      display: flex; gap: 0; flex-wrap: wrap;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stat {
+      flex: 1; min-width: 180px;
+      padding: 2rem 2.5rem;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num { font-size: 2.4rem; font-weight: 900; color: var(--accent); }
+    .stat-label { font-size: .85rem; color: var(--muted); margin-top: .25rem; }
+
+    /* SECTION COMMONS */
+    section { padding: 6rem 6%; }
+    .section-label {
+      display: inline-block;
+      color: var(--accent);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 1rem;
+      line-height: 1.15;
+    }
+    .section-sub { color: var(--muted); font-size: 1.05rem; max-width: 560px; }
+
+    /* SERVICES */
+    #servicios { background: var(--bg); }
+    .services-header { text-align: center; margin-bottom: 4rem; }
+    .services-header .section-sub { margin: 0 auto; }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .service-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      opacity: 0;
+      transition: opacity .25s;
+    }
+    .service-card:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(108,60,225,0.2); }
+    .service-card:hover::before { opacity: 1; }
+    .service-icon {
+      width: 52px; height: 52px;
+      background: rgba(108,60,225,0.15);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .service-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: .6rem; }
+    .service-card p { color: var(--muted); font-size: .92rem; line-height: 1.6; }
+    .service-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.2rem; }
+    .tag {
+      font-size: .72rem; font-weight: 600;
+      background: rgba(108,60,225,0.12);
+      border: 1px solid rgba(108,60,225,0.25);
+      color: #B89FFF;
+      padding: .2rem .65rem;
+      border-radius: 999px;
+    }
+
+    /* HOW IT WORKS */
+    #como-funciona { background: var(--bg2); }
+    .how-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .steps { display: flex; flex-direction: column; gap: 2rem; margin-top: 2.5rem; }
+    .step { display: flex; gap: 1.2rem; }
+    .step-num {
+      flex-shrink: 0;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .9rem;
+    }
+    .step-body h4 { font-weight: 700; margin-bottom: .3rem; }
+    .step-body p { color: var(--muted); font-size: .9rem; }
+    /* Chat Mock */
+    .chat-mock {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .chat-header {
+      background: var(--bg3);
+      padding: 1rem 1.4rem;
+      display: flex; align-items: center; gap: .75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .chat-name { font-weight: 700; font-size: .9rem; }
+    .chat-status { font-size: .75rem; color: var(--accent); }
+    .chat-body { padding: 1.4rem; display: flex; flex-direction: column; gap: 1rem; }
+    .bubble {
+      max-width: 85%;
+      padding: .75rem 1rem;
+      border-radius: 14px;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+    .bubble.bot {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .bubble.user {
+      background: var(--primary);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .typing {
+      display: flex; gap: .35rem; align-items: center;
+      padding: .75rem 1rem;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--muted);
+      animation: bounce 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: .2s; }
+    .dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes bounce {
+      0%,60%,100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); background: var(--accent); }
+    }
+
+    /* CRM SECTION */
+    #crm { background: var(--bg); }
+    .crm-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .crm-features { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 2rem; }
+    .crm-feat {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.3rem;
+      transition: border-color .2s;
+    }
+    .crm-feat:hover { border-color: var(--primary); }
+    .crm-feat-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: .1rem; }
+    .crm-feat h4 { font-weight: 700; font-size: .95rem; margin-bottom: .2rem; }
+    .crm-feat p { color: var(--muted); font-size: .85rem; }
+    /* CRM visual */
+    .crm-visual {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .crm-visual-title { font-size: .8rem; color: var(--muted); margin-bottom: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .pipeline {
+      display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .5rem;
+    }
+    .pipe-col { flex: 1; min-width: 110px; }
+    .pipe-col-title {
+      font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+      color: var(--muted); margin-bottom: .75rem;
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .pipe-col-title span {
+      background: var(--bg3); border-radius: 999px;
+      padding: .1rem .4rem; font-size: .68rem;
+    }
+    .pipe-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .65rem .8rem;
+      margin-bottom: .5rem;
+      font-size: .78rem;
+    }
+    .pipe-card-name { font-weight: 600; margin-bottom: .2rem; }
+    .pipe-card-val { color: var(--accent); font-weight: 700; font-size: .75rem; }
+    .pipe-card-tag {
+      display: inline-block;
+      background: rgba(108,60,225,0.15);
+      color: #B89FFF;
+      font-size: .65rem;
+      padding: .1rem .4rem;
+      border-radius: 4px;
+      margin-top: .3rem;
+    }
+    .score-bar { margin-top: 1.2rem; }
+    .score-label { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-bottom: .4rem; }
+    .score-track { background: var(--bg3); border-radius: 999px; height: 6px; overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+    /* AUTOMATION */
+    #automatizacion { background: var(--bg2); }
+    .auto-header { text-align: center; margin-bottom: 4rem; }
+    .auto-header .section-sub { margin: 0 auto; }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0;
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .flow-step {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+    .flow-icon {
+      width: 64px; height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(108,60,225,0.2), rgba(0,229,180,0.1));
+      border: 1px solid rgba(108,60,225,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 1rem;
+    }
+    .flow-step h4 { font-weight: 700; font-size: .95rem; margin-bottom: .4rem; }
+    .flow-step p { color: var(--muted); font-size: .82rem; }
+
+    /* PRICING */
+    #planes { background: var(--bg); }
+    .pricing-header { text-align: center; margin-bottom: 3.5rem; }
+    .pricing-header .section-sub { margin: 0 auto; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      transition: transform .25s;
+    }
+    .price-card:hover { transform: translateY(-4px); }
+    .price-card.featured {
+      border-color: var(--primary);
+      box-shadow: 0 0 40px rgba(108,60,225,0.25);
+    }
+    .price-badge {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: .72rem; font-weight: 800;
+      padding: .2rem .9rem;
+      border-radius: 999px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .price-plan { font-size: .82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: .75rem; }
+    .price-amount { font-size: 2.6rem; font-weight: 900; line-height: 1; margin-bottom: .25rem; }
+    .price-amount sup { font-size: 1.2rem; font-weight: 700; vertical-align: super; }
+    .price-period { font-size: .82rem; color: var(--muted); margin-bottom: 1.5rem; }
+    .price-features { list-style: none; display: flex; flex-direction: column; gap: .65rem; margin-bottom: 2rem; }
+    .price-features li { font-size: .88rem; display: flex; gap: .6rem; align-items: flex-start; }
+    .price-features li::before { content: '✓'; color: var(--accent); font-weight: 800; flex-shrink: 0; }
+    .price-features li.na { color: var(--muted); }
+    .price-features li.na::before { content: '–'; color: var(--border); }
+    .price-cta {
+      display: block; text-align: center;
+      padding: .8rem;
+      border-radius: 10px;
+      font-weight: 700; font-size: .95rem;
+      text-decoration: none;
+      transition: background .2s, transform .2s;
+    }
+    .price-cta.solid { background: var(--primary); color: #fff; }
+    .price-cta.solid:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .price-cta.ghost { border: 1px solid var(--border); color: var(--text); }
+    .price-cta.ghost:hover { border-color: var(--primary); background: rgba(108,60,225,0.08); }
+
+    /* TESTIMONIALS */
+    #testimonios { background: var(--bg2); }
+    .testi-header { text-align: center; margin-bottom: 3rem; }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .testi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.8rem;
+    }
+    .stars { color: #FFD700; font-size: 1rem; margin-bottom: 1rem; }
+    .testi-text { font-size: .93rem; line-height: 1.65; color: var(--text); margin-bottom: 1.4rem; }
+    .testi-author { display: flex; align-items: center; gap: .8rem; }
+    .testi-av {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .9rem;
+    }
+    .testi-name { font-weight: 700; font-size: .9rem; }
+    .testi-role { font-size: .78rem; color: var(--muted); }
+
+    /* CTA FINAL */
+    .cta-section {
+      padding: 7rem 6%;
+      text-align: center;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 100%, rgba(108,60,225,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-section h2 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; letter-spacing: -1px; margin-bottom: 1.2rem; }
+    .cta-section p { color: var(--muted); font-size: 1.1rem; max-width: 520px; margin: 0 auto 2.5rem; }
+    .cta-form {
+      display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; max-width: 480px; margin: 0 auto;
+    }
+    .cta-form input {
+      flex: 1; min-width: 220px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .85rem 1.2rem;
+      color: var(--text);
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .cta-form input:focus { border-color: var(--primary); }
+    .cta-form input::placeholder { color: var(--muted); }
+
+    /* FOOTER */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 3rem 6%;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    footer .logo { font-size: 1.2rem; }
+    footer p { color: var(--muted); font-size: .83rem; }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .83rem; transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .how-inner, .crm-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .nav-links { display: none; }
+      .flow-step:not(:last-child)::after { display: none; }
+      .stat { min-width: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Alfonsa<span>.</span>ai</div>
+  <ul class="nav-links">
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#como-funciona">Chatbot</a></li>
+    <li><a href="#crm">CRM IA</a></li>
+    <li><a href="#automatizacion">Automatización</a></li>
+    <li><a href="#planes">Planes</a></li>
+  </ul>
+  <a href="#contacto" class="nav-cta">Agendar demo</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">⚡ Potenciado por Inteligencia Artificial</div>
+  <h1>Vende más, trabaja menos<br/><span class="highlight">con Agentes IA</span></h1>
+  <p>Automatiza tu proceso de ventas, atiende clientes 24/7 y cierra más negocios con nuestra plataforma de IA diseñada para empresas mexicanas.</p>
+  <div class="hero-btns">
+    <a href="#contacto" class="btn-primary">Empieza gratis 14 días →</a>
+    <a href="#como-funciona" class="btn-outline">Ver cómo funciona</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">3×</div>
+    <div class="stat-label">Más leads calificados</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">80%</div>
+    <div class="stat-label">Menos tiempo de respuesta</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">24/7</div>
+    <div class="stat-label">Atención automatizada</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">+500</div>
+    <div class="stat-label">Empresas en México</div>
+  </div>
+</div>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="services-header">
+    <span class="section-label">Lo que hacemos</span>
+    <h2 class="section-title">Todo lo que necesitas para<br/>vender con IA</h2>
+    <p class="section-sub">Cuatro soluciones integradas que transforman tu proceso comercial de punta a punta.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🤖</div>
+      <h3>Agentes IA de Ventas</h3>
+      <p>Agentes inteligentes que prospectan, califican y dan seguimiento a tus oportunidades de negocio de forma autónoma, sin necesidad de intervención humana.</p>
+      <div class="service-tags">
+        <span class="tag">Prospección automática</span>
+        <span class="tag">Calificación de leads</span>
+        <span class="tag">Follow-up IA</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💬</div>
+      <h3>Chatbots Inteligentes</h3>
+      <p>Chatbots con IA conversacional que atienden a tus clientes en WhatsApp, web e Instagram con respuestas naturales y precisas para tu negocio.</p>
+      <div class="service-tags">
+        <span class="tag">WhatsApp Business</span>
+        <span class="tag">Web Chat</span>
+        <span class="tag">Instagram DM</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📊</div>
+      <h3>CRM con IA</h3>
+      <p>CRM que aprende de tus ventas, predice qué clientes van a cerrar y sugiere la mejor acción a tomar en cada etapa del pipeline.</p>
+      <div class="service-tags">
+        <span class="tag">Lead scoring IA</span>
+        <span class="tag">Predicción de cierre</span>
+        <span class="tag">Automatización</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">⚙️</div>
+      <h3>Automatización de Procesos</h3>
+      <p>Conecta tu CRM, correo, WhatsApp y ERP para que los flujos de ventas corran solos: cotizaciones, recordatorios, facturas y más.</p>
+      <div class="service-tags">
+        <span class="tag">Flujos de trabajo</span>
+        <span class="tag">Integraciones API</span>
+        <span class="tag">Reportes automáticos</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHATBOT / HOW IT WORKS -->
+<section id="como-funciona">
+  <div class="how-inner">
+    <div>
+      <span class="section-label">Chatbot IA</span>
+      <h2 class="section-title">Tu mejor vendedor trabaja las 24 horas</h2>
+      <p class="section-sub">Nuestros chatbots no solo responden preguntas — califican leads, agendan citas y transfieren al equipo de ventas en el momento exacto.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>El cliente inicia contacto</h4>
+            <p>Por WhatsApp, web o redes sociales. El chatbot responde al instante.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>IA califica al lead</h4>
+            <p>Detecta intención de compra, presupuesto y urgencia en la conversación.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Agenda o transfiere</h4>
+            <p>Si es un lead caliente, agenda una llamada o transfiere a un agente humano.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Chat Mock -->
+    <div class="chat-mock">
+      <div class="chat-header">
+        <div class="chat-avatar">🤖</div>
+        <div>
+          <div class="chat-name">Alfonsa AI</div>
+          <div class="chat-status">● En línea ahora</div>
+        </div>
+      </div>
+      <div class="chat-body">
+        <div class="bubble bot">¡Hola! Soy Alfonsa, tu asistente de ventas. ¿En qué puedo ayudarte hoy? 👋</div>
+        <div class="bubble user">Quiero información sobre sus paquetes de CRM</div>
+        <div class="bubble bot">¡Perfecto! Tenemos 3 planes. Para recomendarte el mejor, ¿cuántos vendedores tiene tu equipo?</div>
+        <div class="bubble user">Somos 8 personas en ventas</div>
+        <div class="bubble bot">Excelente. Para un equipo de 8, el plan <strong>Profesional</strong> es ideal. Incluye CRM IA, chatbot y automatización. ¿Te gustaría una demo en vivo? 📅</div>
+        <div class="typing">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CRM IA -->
+<section id="crm">
+  <div class="crm-inner">
+    <!-- CRM Visual -->
+    <div class="crm-visual">
+      <div class="crm-visual-title">Pipeline de Ventas — IA activa</div>
+      <div class="pipeline">
+        <div class="pipe-col">
+          <div class="pipe-col-title">Nuevos <span>4</span></div>
+          <div class="pipe-card">
+            <div class="pipe-card-name">Grupo Solaris</div>
+            <div class="pipe-card-val">$45,000</div>
+            <div class="pipe-card-tag">🤖 Contactado por IA</div>
+          </div>
+          <div class="pipe-card">
+            <div class="pipe-card-name">TechMex</div>
+            <div class="pipe-card-val">$28,000</div>
+            <div class="pipe-card-tag">🤖 En chatbot</div>
+          </div>
+        </div>
+        <div class="pipe-col">
+          <div class="pipe-col-title">Calificado <span>3</span></div>
+          <div class="pipe-card">
+            <div class="pipe-card-name">Constructora Norte</div>
+            <div class="pipe-card-val">$120,000</div>
+            <div class="pipe-card-tag">🔥 Score: 92%</div>
+          </div>
+          <div class="pipe-card">
+            <div class="pipe-card-name">Farmacias Cruz</div>
+            <div class="pipe-card-val">$67,000</div>
+            <div class="pipe-card-tag">⚡ Score: 78%</div>
+          </div>
+        </div>
+        <div class="pipe-col">
+          <div class="pipe-col-title">Propuesta <span>2</span></div>
+          <div class="pipe-card">
+            <div class="pipe-card-name">Industrias MX</div>
+            <div class="pipe-card-val">$200,000</div>
+            <div class="pipe-card-tag">🎯 Cierre: 3 días</div>
+          </div>
+        </div>
+      </div>
+      <div class="score-bar">
+        <div class="score-label"><span>Probabilidad de cierre este mes</span><span>74%</span></div>
+        <div class="score-track"><div class="score-fill" style="width:74%"></div></div>
+      </div>
+      <div class="score-bar" style="margin-top:.7rem">
+        <div class="score-label"><span>Leads calificados por IA esta semana</span><span>18/24</span></div>
+        <div class="score-track"><div class="score-fill" style="width:75%"></div></div>
+      </div>
+    </div>
+    <div>
+      <span class="section-label">CRM Inteligente</span>
+      <h2 class="section-title">Un CRM que predice, no solo registra</h2>
+      <p class="section-sub">La IA analiza cada interacción para decirte en qué lead enfocarte y cuándo actuar.</p>
+      <div class="crm-features">
+        <div class="crm-feat">
+          <div class="crm-feat-icon">🎯</div>
+          <div>
+            <h4>Lead Scoring Predictivo</h4>
+            <p>Puntuación automática de cada lead basada en comportamiento, interacciones y datos históricos de tu industria.</p>
+          </div>
+        </div>
+        <div class="crm-feat">
+          <div class="crm-feat-icon">📬</div>
+          <div>
+            <h4>Seguimiento Automático</h4>
+            <p>Correos, mensajes y recordatorios enviados en el momento óptimo sin que tu equipo tenga que recordarlo.</p>
+          </div>
+        </div>
+        <div class="crm-feat">
+          <div class="crm-feat-icon">📈</div>
+          <div>
+            <h4>Reportes en Tiempo Real</h4>
+            <p>Dashboards que muestran el estado de tu pipeline, forecast de ventas y rendimiento de cada vendedor.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTOMATIZACIÓN -->
+<section id="automatizacion">
+  <div class="auto-header">
+    <span class="section-label">Automatización</span>
+    <h2 class="section-title">Tu proceso de ventas en piloto automático</h2>
+    <p class="section-sub">Conecta todas tus herramientas y deja que la IA gestione el flujo completo.</p>
+  </div>
+  <div class="flow-grid">
+    <div class="flow-step">
+      <div class="flow-icon">📥</div>
+      <h4>Captación</h4>
+      <p>Lead entra por WhatsApp, web o anuncio</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">🤖</div>
+      <h4>Calificación IA</h4>
+      <p>El agente evalúa y puntúa automáticamente</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">📋</div>
+      <h4>CRM actualizado</h4>
+      <p>Se crea el contacto y se asigna al vendedor</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">💌</div>
+      <h4>Seguimiento</h4>
+      <p>Emails y mensajes enviados en el momento exacto</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">🏆</div>
+      <h4>Cierre</h4>
+      <p>Cotización generada y factura enviada sola</p>
+    </div>
+  </div>
+</section>
+
+<!-- PLANES -->
+<section id="planes">
+  <div class="pricing-header">
+    <span class="section-label">Precios</span>
+    <h2 class="section-title">Planes diseñados para crecer</h2>
+    <p class="section-sub">Sin permanencia forzosa. Cancela cuando quieras.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount"><sup>$</sup>2,499</div>
+      <div class="price-period">MXN / mes</div>
+      <ul class="price-features">
+        <li>1 Chatbot IA (WhatsApp o Web)</li>
+        <li>CRM básico hasta 500 contactos</li>
+        <li>5 flujos de automatización</li>
+        <li>Reportes semanales</li>
+        <li>Soporte por email</li>
+        <li class="na">Agentes IA de ventas</li>
+        <li class="na">Lead scoring predictivo</li>
+      </ul>
+      <a href="#contacto" class="price-cta ghost">Empezar ahora</a>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Más popular</div>
+      <div class="price-plan">Profesional</div>
+      <div class="price-amount"><sup>$</sup>5,999</div>
+      <div class="price-period">MXN / mes</div>
+      <ul class="price-features">
+        <li>3 Chatbots IA multicanal</li>
+        <li>CRM IA hasta 5,000 contactos</li>
+        <li>Flujos ilimitados</li>
+        <li>Lead scoring predictivo</li>
+        <li>Agente IA de prospección</li>
+        <li>Dashboard en tiempo real</li>
+        <li>Soporte prioritario 24/7</li>
+      </ul>
+      <a href="#contacto" class="price-cta solid">Agendar demo →</a>
+    </div>
+    <div class="price-card">
+      <div class="price-plan">Enterprise</div>
+      <div class="price-amount">Custom</div>
+      <div class="price-period">Precio a medida</div>
+      <ul class="price-features">
+        <li>Chatbots ilimitados</li>
+        <li>CRM sin límite de contactos</li>
+        <li>Agentes IA de ventas completos</li>
+        <li>Integraciones ERP / SAP / Odoo</li>
+        <li>IA entrenada con tus datos</li>
+        <li>Gerente de cuenta dedicado</li>
+        <li>SLA garantizado</li>
+      </ul>
+      <a href="#contacto" class="price-cta ghost">Hablar con ventas</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIOS -->
+<section id="testimonios">
+  <div class="testi-header">
+    <span class="section-label">Testimonios</span>
+    <h2 class="section-title">Empresas mexicanas que ya venden con IA</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Antes tardábamos 2 días en responder un lead. Ahora el chatbot responde en segundos y ya llega calificado a nuestro equipo. Las ventas subieron 40% en 3 meses."</p>
+      <div class="testi-author">
+        <div class="testi-av">MR</div>
+        <div>
+          <div class="testi-name">Miguel Rodríguez</div>
+          <div class="testi-role">Director Comercial · Constructora Norte</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"El CRM con IA nos dice exactamente en qué clientes enfocarnos. El score predictivo ha sido clave — cerramos un 25% más de deals este trimestre."</p>
+      <div class="testi-author">
+        <div class="testi-av">LP</div>
+        <div>
+          <div class="testi-name">Laura Pérez</div>
+          <div class="testi-role">CEO · TechMex Solutions</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Automatizamos todo el follow-up post-demo. Ahora nuestros vendedores solo hablan con leads calientes. Es como tener 3 vendedores extra sin pagar nómina adicional."</p>
+      <div class="testi-author">
+        <div class="testi-av">CA</div>
+        <div>
+          <div class="testi-name">Carlos Aranda</div>
+          <div class="testi-role">Gerente de Ventas · Grupo Solaris</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section" id="contacto">
+  <span class="section-label">Empieza hoy</span>
+  <h2>¿Listo para vender con IA?</h2>
+  <p>Agenda una demo gratuita de 30 minutos y te mostramos cómo funciona con tu negocio específico.</p>
+  <form class="cta-form" onsubmit="handleSubmit(event)">
+    <input type="email" placeholder="tu@empresa.com" required />
+    <button type="submit" class="btn-primary" style="border:none;cursor:pointer;">Agendar demo →</button>
+  </form>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Alfonsa<span>.</span>ai</div>
+  <p>© 2026 Alfonsa.ai — Todos los derechos reservados</p>
+  <div class="footer-links">
+    <a href="#">Privacidad</a>
+    <a href="#">Términos</a>
+    <a href="#">WhatsApp</a>
+  </div>
+</footer>
+
+<script>
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.textContent = '¡Enviado! Te contactamos pronto ✓';
+    btn.style.background = '#00b88a';
+    e.target.querySelector('input').value = '';
+    setTimeout(() => {
+      btn.textContent = 'Agendar demo →';
+      btn.style.background = '';
+    }, 4000);
+  }
+
+  // Smooth appear on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.service-card, .crm-feat, .flow-step, .price-card, .testi-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease, border-color .25s, box-shadow .25s';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
